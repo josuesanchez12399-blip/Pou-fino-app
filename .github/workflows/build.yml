@@ -1,4 +1,4 @@
-name: Compilar APK desde ZIP
+name: Compilar APK con Icono
 
 on:
   workflow_dispatch:
@@ -16,11 +16,29 @@ jobs:
           unzip -o *.zip
           chmod +x gradlew
 
+      - name: Cambiar icono de la app
+        run: |
+          if [ -f "icono.png" ]; then
+            sudo apt-get update && sudo apt-get install -y imagemagick
+            convert icono.png icono_real.png
+            rm -rf app/src/main/res/mipmap-anydpi-v26
+            for dir in app/src/main/res/mipmap-*; do
+              if [ -d "$dir" ]; then
+                cp icono_real.png "$dir/ic_launcher.png"
+                cp icono_real.png "$dir/ic_launcher_round.png"
+              fi
+            done
+          fi
+
       - name: Configurar Java 17
         uses: actions/setup-java@v4
         with:
           java-version: '17'
           distribution: 'temurin'
+
+      - name: Crear firma debug.keystore
+        run: |
+          keytool -genkey -v -keystore app/debug.keystore -storepass android -alias androiddebugkey -keypass android -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Android Debug,O=Android,C=US"
 
       - name: Compilar APK
         run: ./gradlew assembleDebug
