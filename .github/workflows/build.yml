@@ -38,11 +38,13 @@ jobs:
 
       - name: Crear firma debug.keystore
         run: |
-          mkdir -p app
-          keytool -genkey -v -keystore app/debug.keystore -storepass android -alias androiddebugkey -keypass android -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Android Debug,O=Android,C=US"
+          rm -rf "$GITHUB_WORKSPACE/app/debug.keystore"
+          mkdir -p "$GITHUB_WORKSPACE/app"
+          keytool -genkeypair -v -keystore "$GITHUB_WORKSPACE/app/debug.keystore" -storepass android -alias androiddebugkey -keypass android -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Android Debug,O=Android,C=US"
+          ls -la "$GITHUB_WORKSPACE/app/debug.keystore"
 
       - name: Compilar APK
-        run: ./gradlew assembleDebug
+        run: ./gradlew assembleDebug --no-configuration-cache
 
       - name: Guardar APK generado
         uses: actions/upload-artifact@v4
